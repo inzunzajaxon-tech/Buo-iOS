@@ -34,7 +34,7 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: BuoCompanion
+      - path: Buo/BuoCompanion
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jxdev.buo.companion
