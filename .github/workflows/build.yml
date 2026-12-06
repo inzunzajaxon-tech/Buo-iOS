@@ -1,51 +1,21 @@
 name: Build Buo IPAs
-
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: macos-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Generate Xcode Project
-        run: |
-          brew install xcodegen
-          xcodegen generate
-
-      - name: Build Buo.ipa
-        run: |
-          xcodebuild -project Buo.xcodeproj \
-            -scheme Buo \
-            -configuration Release \
-            -sdk iphoneos \
-            CODE_SIGNING_ALLOWED=NO \
-            CONFIGURATION_BUILD_DIR=build
-          mkdir -p Payload
-          cp -r build/Buo.app Payload/
-          zip -r Buo.ipa Payload
-          rm -rf Payload
-
-      - name: Build BuoCompanion.ipa
-        run: |
-          xcodebuild -project Buo.xcodeproj \
-            -scheme BuoCompanion \
-            -configuration Release \
-            -sdk iphoneos \
-            CODE_SIGNING_ALLOWED=NO \
-            CONFIGURATION_BUILD_DIR=build
-          mkdir -p Payload
-          cp -r build/BuoCompanion.app Payload/
-          zip -r BuoCompanion.ipa Payload
-          rm -rf Payload
-
-      - name: Upload IPA Artifacts
-        uses: actions/upload-artifact@v4
+        run: brew install xcodegen && xcodegen generate
+      - name: Build Buo
+        run: xcodebuild -project Buo.xcodeproj -scheme Buo -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=build && mkdir -p Payload && cp -r build/Buo.app Payload/ && zip -r Buo.ipa Payload && rm -rf Payload
+      - name: Build BuoCompanion
+        run: xcodebuild -project Buo.xcodeproj -scheme BuoCompanion -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=build && mkdir -p Payload && cp -r build/BuoCompanion.app Payload/ && zip -r BuoCompanion.ipa Payload && rm -rf Payload
+      - uses: actions/upload-artifact@v4
         with:
           name: Buo-Ecosystem-IPAs
-          path: "*.ipa"
+          path: Buo*.ipa
