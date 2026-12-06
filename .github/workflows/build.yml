@@ -1,0 +1,60 @@
+name: Build Buo & Companion IPAs
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Build unsigned Buo.ipa
+        run: |
+          if [ -f "Buo.xcodeproj/project.pbxproj" ]; then
+            xcodebuild -project Buo.xcodeproj \
+              -scheme Buo \
+              -configuration Release \
+              -sdk iphoneos \
+              CODE_SIGNING_ALLOWED=NO \
+              CONFIGURATION_BUILD_DIR=build
+            mkdir -p Payload
+            cp -r build/Buo.app Payload/
+            zip -r Buo.ipa Payload
+            rm -rf Payload
+          else
+            echo "Xcode project not added yet - skipping Buo compile."
+          fi
+
+      - name: Build unsigned BuoCompanion.ipa
+        run: |
+          if [ -f "Buo.xcodeproj/project.pbxproj" ]; then
+            xcodebuild -project Buo.xcodeproj \
+              -scheme BuoCompanion \
+              -configuration Release \
+              -sdk iphoneos \
+              CODE_SIGNING_ALLOWED=NO \
+              CONFIGURATION_BUILD_DIR=build
+            if [ -d "build/BuoCompanion.app" ]; then
+              mkdir -p Payload
+              cp -r build/BuoCompanion.app Payload/
+              zip -r BuoCompanion.ipa Payload
+              rm -rf Payload
+            fi
+          fi
+
+      - name: Upload IPA Artifacts
+        if: hashFiles('*.ipa') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Buo-Ecosystem-IPAs
+          path: |
+            Buo.ipa
+            BuoCompanion.ipa
