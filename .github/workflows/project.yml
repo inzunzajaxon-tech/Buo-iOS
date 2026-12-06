@@ -1,0 +1,50 @@
+name: Buo
+options:
+  bundleIdPrefix: com.jxdev
+  deploymentTarget:
+    iOS: "16.0"
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+
+targets:
+  Buo:
+    type: application
+    platform: iOS
+    sources:
+      - path: Buo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jxdev.buo
+        INFOPLIST_KEY_CFBundleDisplayName: Buo
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+    entitlements:
+      path: Buo/Buo.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.jxdev.buo
+
+  BuoCompanion:
+    type: application
+    platform: iOS
+    sources:
+      - path: BuoCompanion
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jxdev.buo.companion
+        INFOPLIST_KEY_CFBundleDisplayName: Buo+
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+    entitlements:
+      path: BuoCompanion/BuoCompanion.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.jxdev.buo
