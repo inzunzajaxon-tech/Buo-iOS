@@ -90,7 +90,7 @@ struct UpdatesView: View {
                             newsRow("Community highlights", detail: "Discover the latest additions", symbol: "sparkles", tint: .orange)
                         }
                         if let lastAction {
-                            Text(lastAction).font(.caption).foregroundStyle(.green).accessibilityLiveRegion(.polite)
+                            Text(lastAction).font(.caption).foregroundStyle(.green)
                         }
                         Text("Prototype UI • checking and notifications are not connected to background services.")
                             .font(.caption2).foregroundStyle(.tertiary).frame(maxWidth: .infinity, alignment: .center)
@@ -321,7 +321,7 @@ struct SettingsView: View {
                     default: AdvancedSettingsView(status: $status)
                     }
                 }
-                if let status { Label(status, systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green).accessibilityLiveRegion(.polite) }
+                if let status { Label(status, systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green) }
                 Text("Prototype only. No credentials, files, entitlements, JIT, swap, or background services are changed.").font(.caption2).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
             }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
                 .background(.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 22))
