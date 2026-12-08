@@ -20,6 +20,8 @@ struct MyAppsView: View {
             case .white: matchesCategory = app.status == .deactivated
             case .red: matchesCategory = app.status == .expired
             case .games: matchesCategory = app.category == "Games"
+            case .mods: matchesCategory = app.category == "Mods"
+            case .emulators: matchesCategory = app.category == "Emulators"
             case .utilities: matchesCategory = app.category == "Utilities"
             }
             return matchesSearch && matchesCategory
