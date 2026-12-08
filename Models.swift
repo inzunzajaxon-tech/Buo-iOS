@@ -18,6 +18,8 @@ enum AppCategory: String, Codable, CaseIterable {
     case white = "White (Deactivated)"
     case red = "Red (Expired)"
     case games = "Games"
+    case mods = "Mods"
+    case emulators = "Emulators"
     case utilities = "Utilities"
 }
 

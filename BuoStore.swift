@@ -111,7 +111,12 @@ class BuoStore: ObservableObject {
             category: "Utilities",
             iconSystemName: "terminal.fill",
             description: "Local iOS terminal environment for siboot & CLI scripts."
-        )
+        ),
+        RepoAppListing(name: "Geode", bundleID: "com.geode.launcher", version: "1.6.1", developer: "Geode Team", category: "Games", iconSystemName: "puzzlepiece.extension.fill", description: "A community mod loader and extension manager for Geometry Dash."),
+        RepoAppListing(name: "Delta", bundleID: "com.rileytestut.Delta", version: "1.6.2", developer: "AltStore Team", category: "Emulators", iconSystemName: "gamecontroller.fill", description: "A multi-system emulator for classic games."),
+        RepoAppListing(name: "AngelAuraMC", bundleID: "com.angelaura.minecraft", version: "1.0.0", developer: "AngelAura", category: "Mods", iconSystemName: "sparkles", description: "A customized Minecraft experience from the community."),
+        RepoAppListing(name: "RetroArch", bundleID: "com.retroarch.ios", version: "1.19.1", developer: "Libretro", category: "Emulators", iconSystemName: "arcade.stick.console.fill", description: "A multi-system emulation frontend."),
+        RepoAppListing(name: "Geode Extension Pack", bundleID: "com.geode.extensions.demo", version: "1.0.0", developer: "Buo Community", category: "Tweaks", iconSystemName: "puzzlepiece.extension.fill", description: "A mock collection of visual tweaks for contained games.")
     ]
 
     @Published var tweaks: [DylibTweak] = [
@@ -125,7 +130,7 @@ class BuoStore: ObservableObject {
     @Published var autoConnectVPN: Bool = true
 
     // Settings & iRAM+ State
-    @Published var appleIDEmail: String = "jxdev@icloud.com"
+    @Published var appleIDEmail: String = "demo@example.invalid"
     @Published var isSignedIn: Bool = true
     @Published var autoRefreshDays: Int = 5
     @Published var hasPairingFile: Bool = true

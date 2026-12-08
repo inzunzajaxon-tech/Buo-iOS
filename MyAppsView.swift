@@ -2,348 +2,188 @@ import SwiftUI
 
 struct MyAppsView: View {
     @ObservedObject var store: BuoStore
+    @Binding var selection: MainTab
     @State private var selectedCategory: AppCategory = .all
-    @State private var selectedContainerApp: BuoAppItem?
-    @State private var expiredAlertApp: BuoAppItem?
+    @State private var searchText = ""
     @State private var toastMessage: String?
 
-    var filteredApps: [BuoAppItem] {
+    private let cyan = Color(red: 0.24, green: 0.88, blue: 1.0)
+
+    private var filteredApps: [BuoAppItem] {
         store.apps.filter { app in
+            let matchesSearch = searchText.isEmpty || app.name.localizedCaseInsensitiveContains(searchText) || app.bundleID.localizedCaseInsensitiveContains(searchText)
+            let matchesCategory: Bool
             switch selectedCategory {
-            case .all:
-                return true
-            case .blue:
-                return app.status == .active && app.installType == .container
-            case .green:
-                return app.status == .active && app.installType == .homescreen
-            case .white:
-                return app.status == .deactivated
-            case .red:
-                return app.status == .expired
-            case .games:
-                return app.category == "Games"
-            case .utilities:
-                return app.category == "Utilities"
+            case .all: matchesCategory = true
+            case .blue: matchesCategory = app.status == .active && app.installType == .container
+            case .green: matchesCategory = app.status == .active && app.installType == .homescreen
+            case .white: matchesCategory = app.status == .deactivated
+            case .red: matchesCategory = app.status == .expired
+            case .games: matchesCategory = app.category == "Games"
+            case .utilities: matchesCategory = app.category == "Utilities"
             }
+            return matchesSearch && matchesCategory
         }
     }
 
     var body: some View {
-        NavigationStack {
+        GeometryReader { geometry in
+            let wide = geometry.size.width >= 700
             ZStack {
-                Color(red: 0.05, green: 0.06, blue: 0.09).ignoresSafeArea()
-
-                VStack(spacing: 14) {
-                    HStack(spacing: 12) {
-                        Button {
-                            withAnimation(.spring()) {
-                                store.refreshAllApps()
-                                showToast("All active apps refreshed via Built-in VPN")
-                            }
-                        } label: {
-                            Label("Refresh Manually", systemImage: "arrow.clockwise.circle.fill")
-                                .font(.subheadline.bold())
-                                .foregroundColor(.black)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 10)
-                                .background(Color(red: 0.18, green: 0.92, blue: 0.48))
-                                .clipShape(Capsule())
-                                .shadow(color: Color(red: 0.18, green: 0.92, blue: 0.48).opacity(0.45), radius: 8)
-                        }
-
-                        Spacer()
-
-                        Menu {
-                            ForEach(AppCategory.allCases, id: \.self) { category in
-                                Button {
-                                    selectedCategory = category
-                                } label: {
-                                    HStack {
-                                        Text(category.rawValue)
-                                        if selectedCategory == category {
-                                            Image(systemName: "checkmark")
-                                        }
+                Color(red: 0.035, green: 0.045, blue: 0.075).ignoresSafeArea()
+                VStack(spacing: wide ? 22 : 16) {
+                    header(wide: wide)
+                    controls(wide: wide)
+                    ScrollView {
+                        LazyVStack(spacing: wide ? 18 : 13) {
+                            ForEach(filteredApps) { app in
+                                Button { mockAction(app) } label: {
+                                    NeonAppCard(app: app, wide: wide)
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button { showToast("Demo only — status controls are not connected") } label: {
+                                        Label("Preview Status Action", systemImage: "bolt.fill")
                                     }
                                 }
                             }
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "line.3.horizontal.decrease.circle.fill")
-                                Text(selectedCategory == .all ? "Filter" : selectedCategory.rawValue)
-                                    .lineLimit(1)
-                            }
-                            .font(.subheadline.bold())
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            .background(Color.white.opacity(0.1))
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(Color.white.opacity(0.2), lineWidth: 1))
-                        }
-                    }
-                    .padding(.horizontal)
-
-                    ScrollView {
-                        LazyVStack(spacing: 16) {
-                            ForEach(filteredApps) { app in
-                                NeonAppCard(app: app)
-                                    .onTapGesture {
-                                        handleTap(on: app)
-                                    }
-                                    .contextMenu {
-                                        Button {
-                                            withAnimation {
-                                                store.toggleDeactivate(app)
-                                                showToast(app.status == .deactivated ? "Reactivated \(app.name)" : "Deactivated \(app.name)")
-                                            }
-                                        } label: {
-                                            Label(
-                                                app.status == .deactivated ? "Reactivate App" : "Deactivate App",
-                                                systemImage: app.status == .deactivated ? "bolt.fill" : "moon.zzz.fill"
-                                            )
-                                        }
-
-                                        Button {
-                                            store.resignApp(app)
-                                            showToast("Re-signed \(app.name)")
-                                        } label: {
-                                            Label("Re-sign Now", systemImage: "signature")
-                                        }
-                                    }
+                            if filteredApps.isEmpty {
+                                ContentUnavailableView("No Apps Found", systemImage: "magnifyingglass", description: Text("Try another search or filter."))
+                                    .foregroundStyle(.white)
+                                    .padding(.top, 36)
                             }
                         }
-                        .padding(.horizontal)
-                        .padding(.top, 4)
-                        .padding(.bottom, 24)
+                        .frame(maxWidth: 880)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, wide ? 34 : 18)
+                        .padding(.top, 4).padding(.bottom, 28)
                     }
                 }
-
-                if let toast = toastMessage {
-                    VStack {
-                        Spacer()
-                        Text(toast)
-                            .font(.footnote.bold())
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
-                            .background(Color.black.opacity(0.85))
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(Color.cyan.opacity(0.6), lineWidth: 1))
-                            .padding(.bottom, 16)
-                    }
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                .padding(.top, 8)
+                if let toastMessage {
+                    VStack { Spacer(); Text(toastMessage).font(.footnote.bold()).foregroundStyle(.white)
+                        .padding(.horizontal, 16).padding(.vertical, 11)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(Capsule().stroke(cyan.opacity(0.65), lineWidth: 1))
+                        .padding(.bottom, 22) }
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-            }
-            .navigationTitle("My Apps")
-            .toolbarColorScheme(.dark, for: .navigationBar)
-            .sheet(item: $selectedContainerApp) { app in
-                ContainerLaunchSheet(app: app, store: store) { message in
-                    showToast(message)
-                }
-            }
-            .alert("App Expired or Revoked", isPresented: Binding(
-                get: { expiredAlertApp != nil },
-                set: { if !$0 { expiredAlertApp = nil } }
-            )) {
-                Button("Re-sign & Fix Now") {
-                    if let app = expiredAlertApp {
-                        store.resignApp(app)
-                        showToast("Fixed & re-signed \(app.name)")
-                    }
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("\(expiredAlertApp?.name ?? "This app") needs a fresh signature before launching.")
             }
         }
+        .searchable(text: $searchText, prompt: "Search apps or bundle ID")
+        .toolbar(.hidden, for: .navigationBar)
     }
 
-    private func handleTap(on app: BuoAppItem) {
-        if app.status == .expired {
-            expiredAlertApp = app
-        } else if app.status == .deactivated {
-            showToast("Hold card to Reactivate \(app.name)")
-        } else if app.installType == .container {
-            selectedContainerApp = app
-        } else {
-            showToast("Launching \(app.name) natively...")
+    private func header(wide: Bool) -> some View {
+        VStack(alignment: .leading, spacing: wide ? 22 : 16) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("BUO").font(.system(size: wide ? 32 : 28, weight: .black, design: .rounded)).tracking(3).foregroundStyle(.white)
+                Text("MY APPS").font(.caption.bold()).tracking(2).foregroundStyle(cyan)
+                Spacer()
+                Text("UI PREVIEW").font(.system(size: 9, weight: .bold, design: .monospaced)).tracking(1).foregroundStyle(.white.opacity(0.55))
+                    .padding(.horizontal, 10).padding(.vertical, 7).background(.white.opacity(0.07), in: Capsule())
+            }
+            HStack(spacing: 4) {
+                ForEach(Array(tabItems.enumerated()), id: \.offset) { _, item in
+                    Button { selection = item.1 } label: {
+                        VStack(spacing: 7) {
+                            Image(systemName: item.2).font(.system(size: 16, weight: .semibold))
+                            Text(item.0).font(.system(size: wide ? 11 : 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                        }
+                        .foregroundStyle(selection == item.1 ? .white : .white.opacity(0.55))
+                        .frame(maxWidth: .infinity).frame(height: wide ? 68 : 62)
+                        .background {
+                            if selection == item.1 {
+                                RoundedRectangle(cornerRadius: 17, style: .continuous)
+                                    .fill(.ultraThinMaterial)
+                                    .overlay(RoundedRectangle(cornerRadius: 17).stroke(cyan.opacity(0.72), lineWidth: 1))
+                                    .shadow(color: cyan.opacity(0.18), radius: 12)
+                            }
+                        }
+                    }.buttonStyle(.plain)
+                }
+            }
+            .padding(5)
+            .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 21, style: .continuous))
         }
+        .padding(.horizontal, wide ? 34 : 18)
+        .frame(maxWidth: 950).frame(maxWidth: .infinity)
+    }
+
+    private var tabItems: [(String, MainTab, String)] {
+        [("My Apps", .apps, "square.grid.2x2.fill"), ("Store", .store, "bag.fill"), ("Tweaks", .tweaks, "slider.horizontal.3"), ("News", .news, "newspaper.fill"), ("VPN", .vpn, "network"), ("Settings", .settings, "gearshape.fill")]
+    }
+
+    private func controls(wide: Bool) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("YOUR LIBRARY").font(.system(size: 10, weight: .bold, design: .monospaced)).tracking(1.5).foregroundStyle(.white.opacity(0.55))
+                Text("\(filteredApps.count) apps").font(.title3.bold()).foregroundStyle(.white)
+            }
+            Spacer(minLength: 4)
+            Menu {
+                ForEach(AppCategory.allCases, id: \.self) { category in
+                    Button { selectedCategory = category } label: {
+                        if selectedCategory == category { Label(category.rawValue, systemImage: "checkmark") }
+                        else { Text(category.rawValue) }
+                    }
+                }
+            } label: {
+                Label(selectedCategory == .all ? "Filter" : selectedCategory.rawValue, systemImage: "line.3.horizontal.decrease.circle")
+                    .lineLimit(1).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, 14).padding(.vertical, 11)
+                    .background(.white.opacity(0.08), in: Capsule())
+            }
+            Button { showToast("Demo refresh complete — no system changes") } label: {
+                Image(systemName: "arrow.clockwise").font(.headline.weight(.semibold)).foregroundStyle(.black)
+                    .frame(width: 42, height: 42).background(cyan, in: Circle())
+            }.buttonStyle(.plain).accessibilityLabel("Refresh mock list")
+        }
+        .frame(maxWidth: 880).frame(maxWidth: .infinity)
+        .padding(.horizontal, wide ? 34 : 22)
+    }
+
+    private func mockAction(_ app: BuoAppItem) {
+        let action = app.status == .expired ? "Recovery" : (app.installType == .container ? "Container" : "Launch")
+        showToast("\(action) preview for \(app.name) — no system action performed")
     }
 
     private func showToast(_ text: String) {
         withAnimation { toastMessage = text }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.3) {
-            withAnimation {
-                if toastMessage == text { toastMessage = nil }
-            }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+            withAnimation { if toastMessage == text { toastMessage = nil } }
         }
     }
 }
 
 struct NeonAppCard: View {
     let app: BuoAppItem
+    var wide = false
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: wide ? 20 : 15) {
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(app.glowColor.opacity(0.18))
-                    .frame(width: 54, height: 54)
-                Image(systemName: app.iconSystemName)
-                    .font(.title2.bold())
-                    .foregroundColor(app.glowColor)
-            }
-
-            VStack(alignment: .leading, spacing: 5) {
-                HStack {
-                    Text(app.name)
-                        .font(.headline.bold())
-                        .foregroundColor(.white)
-                    Text("v\(app.version)")
-                        .font(.caption.monospaced())
-                        .foregroundColor(.gray)
+                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(app.glowColor.opacity(0.17))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(app.glowColor.opacity(0.28), lineWidth: 1))
+                Image(systemName: app.iconSystemName).font(.system(size: wide ? 28 : 24, weight: .semibold)).foregroundStyle(app.glowColor)
+            }.frame(width: wide ? 66 : 56, height: wide ? 66 : 56)
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(alignment: .firstTextBaseline, spacing: 9) {
+                    Text(app.name).font(.system(size: wide ? 19 : 16, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+                    Text("v\(app.version)").font(.caption.monospaced()).foregroundStyle(.white.opacity(0.48)).lineLimit(1)
                 }
-
-                Text(app.statusBadgeText)
-                    .font(.caption2.bold())
-                    .foregroundColor(app.glowColor)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(app.glowColor.opacity(0.15))
-                    .clipShape(Capsule())
+                Text(app.bundleID).font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.48)).lineLimit(1)
+                Text(app.statusBadgeText).font(.system(size: 10, weight: .bold, design: .rounded)).tracking(0.35).foregroundStyle(app.glowColor)
+                    .padding(.horizontal, 9).padding(.vertical, 5).background(app.glowColor.opacity(0.11), in: Capsule())
             }
-
-            Spacer()
-
-            Image(systemName: "chevron.right")
-                .font(.subheadline.bold())
-                .foregroundColor(app.glowColor.opacity(0.8))
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(.subheadline.bold()).foregroundStyle(app.glowColor.opacity(0.85))
         }
-        .padding(14)
-        .background(Color(red: 0.09, green: 0.10, blue: 0.14))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(app.glowColor, lineWidth: 1.8)
-        )
-        .shadow(color: app.glowColor.opacity(0.45), radius: 10, x: 0, y: 0)
+        .padding(wide ? 19 : 15)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [Color(red: 0.09, green: 0.105, blue: 0.15), Color(red: 0.06, green: 0.075, blue: 0.11)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 21, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 21, style: .continuous).stroke(app.glowColor.opacity(0.92), lineWidth: 1.5))
+        .shadow(color: app.glowColor.opacity(0.19), radius: 11, y: 3)
+        .contentShape(RoundedRectangle(cornerRadius: 21, style: .continuous))
     }
-}
-
-struct ContainerLaunchSheet: View {
-    let app: BuoAppItem
-    @ObservedObject var store: BuoStore
-    var onLaunch: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var useCompanionContainer = false
-    @State private var enableJIT = true
-    @State private var newProfileName = ""
-var currentApp: BuoAppItem {
-store.apps.first(where: { $0.id == app.id }) ?? app
-}
-var body: some View {
-NavigationStack {
-ZStack {
-Color(red: 0.06, green: 0.07, blue: 0.10).ignoresSafeArea()
-ScrollView {
-VStack(alignment: .leading, spacing: 18) {
-Text("Open in Live App Container Mode?")
-.font(.title3.bold())
-.foregroundColor(.white)
-VStack(alignment: .leading, spacing: 8) {
-Text("CONTAINER HOST")
-.font(.caption.bold())
-.foregroundColor(.gray)
-Picker("Container Host", selection: $useCompanionContainer) {
-Text("Buo (Primary)").tag(false)
-Text("Buo+ (Companion)").tag(true)
-}
-.pickerStyle(.segmented)
-}
-VStack(alignment: .leading, spacing: 8) {
-Text("DATA CONTAINER PROFILE")
-.font(.caption.bold())
-.foregroundColor(.gray)
-ScrollView(.horizontal, showsIndicators: false) {
-HStack {
-ForEach(currentApp.dataProfiles, id: .self) { profile in
-Button {
-store.selectDataProfile(for: currentApp, profile: profile)
-} label: {
-Text(profile)
-.font(.caption.bold())
-.foregroundColor(currentApp.activeProfile == profile ? .black : .white)
-.padding(.horizontal, 12)
-.padding(.vertical, 8)
-.background(currentApp.activeProfile == profile ? Color.cyan : Color.white.opacity(0.1))
-.clipShape(Capsule())
-}
-}
-}
-}
-HStack {
-TextField("New profile name (e.g. Alt 2)", text: $newProfileName)
-.textFieldStyle(.roundedBorder)
-Button("Add") {
-store.addDataProfile(to: currentApp, profileName: newProfileName)
-newProfileName = ""
-}
-.buttonStyle(.borderedProminent)
-}
-}
-Toggle(isOn: $enableJIT) {
-VStack(alignment: .leading, spacing: 2) {
-Text("Enable Bidirectional JIT")
-.font(.subheadline.bold())
-.foregroundColor(.white)
-Text(useCompanionContainer ? "Buo will attach JIT to Buo+" : "Buo+ will attach JIT to Buo")
-.font(.caption)
-.foregroundColor(.gray)
-}
-}
-.tint(.cyan)
-.padding()
-.background(Color.white.opacity(0.06))
-.clipShape(RoundedRectangle(cornerRadius: 12))
-Button {
-let host = useCompanionContainer ? "Buo+" : "Buo"
-let jitText = enableJIT ? " with JIT" : ""
-onLaunch("Launching (currentApp.name) ((currentApp.activeProfile)) in (host)(jitText)")
-dismiss()
-} label: {
-Text("Launch in (useCompanionContainer ? "Buo+ Container" : "Buo Container")")
-.font(.headline.bold())
-.foregroundColor(.black)
-.frame(maxWidth: .infinity)
-.padding()
-.background(Color.cyan)
-.clipShape(RoundedRectangle(cornerRadius: 14))
-}
-Button {
-onLaunch("Backing up Buo+ & swapping (currentApp.name) into Native Slot...")
-dismiss()
-} label: {
-Label("Native Stealth Swap (Overwrite Companion Slot)", systemImage: "arrow.triangle.swap")
-.font(.subheadline.bold())
-.foregroundColor(.orange)
-.frame(maxWidth: .infinity)
-.padding()
-.background(Color.orange.opacity(0.12))
-.clipShape(RoundedRectangle(cornerRadius: 14))
-}
-}
-.padding()
-}
-}
-.navigationTitle(currentApp.name)
-.navigationBarTitleDisplayMode(.inline)
-.toolbar {
-ToolbarItem(placement: .cancellationAction) {
-Button("Close") { dismiss() }
-}
-}
-}
-.presentationDetents([.medium, .large])
-}
 }

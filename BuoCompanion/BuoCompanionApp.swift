@@ -1,61 +1,50 @@
 import SwiftUI
-@main
-struct BuoCompanionApp: App {
-@State private var statusText = "Ready for Bidirectional JIT & Secondary Container"
-var body: some Scene {
-WindowGroup {
-ZStack {
-Color(red: 0.05, green: 0.06, blue: 0.09).ignoresSafeArea()
-VStack(spacing: 22) {
-Text("Buo+ Companion")
-.font(.largeTitle.bold())
-.foregroundColor(.cyan)
-Text(statusText)
-.font(.subheadline)
-.foregroundColor(.gray)
-.multilineTextAlignment(.center)
-.padding(.horizontal)
-Button {
-statusText = "Attaching JIT to Buo via Shared App Group..."
-} label: {
-Label("Enable JIT for Buo", systemImage: "bolt.fill")
-.font(.headline.bold())
-.foregroundColor(.black)
-.frame(maxWidth: .infinity)
-.padding()
-.background(Color.cyan)
-.clipShape(RoundedRectangle(cornerRadius: 14))
-}
-Button {
-statusText = "Launching Secondary Container (Ask Buo for JIT)..."
-} label: {
-Label("Launch Secondary Container", systemImage: "square.stack.3d.up.fill")
-.font(.headline.bold())
-.foregroundColor(.white)
-.frame(maxWidth: .infinity)
-.padding()
-.background(Color.white.opacity(0.12))
-.clipShape(RoundedRectangle(cornerRadius: 14))
-}
 
-Button {
-statusText = "Re-signing & Restoring Buo via Built-in VPN..."
-} label: {
-Label("Rescue / Reinstall Buo", systemImage: "wrench.and.screwdriver.fill")
-.font(.subheadline.bold())
-.foregroundColor(.orange)
-.frame(maxWidth: .infinity)
-.padding()
-.background(Color.orange.opacity(0.15))
-.clipShape(RoundedRectangle(cornerRadius: 14))
-}
-}
-.padding()
-}
-.preferredColorScheme(.dark)
-.onOpenURL { url in
-statusText = "Received handoff: (url.absoluteString)"
-}
-}
-}
+struct BuoCompanionApp: App {
+    @State private var statusText = "UI prototype • no system actions are performed"
+
+    var body: some Scene {
+        WindowGroup {
+            NavigationStack {
+                ZStack {
+                    Color(red: 0.035, green: 0.04, blue: 0.06).ignoresSafeArea()
+                    VStack(spacing: 22) {
+                        Image(systemName: "bolt.horizontal.circle.fill")
+                            .font(.system(size: 58))
+                            .foregroundStyle(.cyan)
+                            .shadow(color: .cyan.opacity(0.6), radius: 18)
+                        Text("Buo+").font(.largeTitle.bold()).foregroundStyle(.white)
+                        Text(statusText).font(.subheadline).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                        companionButton("Enable JIT for Buo", icon: "bolt.fill", color: .cyan) {
+                            statusText = "Demo only — JIT is not enabled."
+                        }
+                        companionButton("Launch Secondary Container", icon: "square.stack.3d.up.fill", color: .blue) {
+                            statusText = "Demo only — no container was launched."
+                        }
+                        companionButton("Restore Buo+ Slot", icon: "arrow.uturn.backward", color: .orange) {
+                            statusText = "Demo only — no app was swapped or restored."
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(24)
+                }
+                .navigationTitle("Companion")
+            }
+            .preferredColorScheme(.dark)
+        }
+    }
+
+    private func companionButton(_ title: String, icon: String, color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(16)
+                .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(color.opacity(0.5), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
 }
