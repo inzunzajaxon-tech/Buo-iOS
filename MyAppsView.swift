@@ -2,7 +2,6 @@ import SwiftUI
 
 struct MyAppsView: View {
     @ObservedObject var store: BuoStore
-    @Binding var selection: MainTab
     @State private var selectedCategory: AppCategory = .all
     @State private var searchText = ""
     @State private var toastMessage: String?
@@ -32,7 +31,7 @@ struct MyAppsView: View {
         GeometryReader { geometry in
             let wide = geometry.size.width >= 700
             ZStack {
-                Color(red: 0.035, green: 0.045, blue: 0.075).ignoresSafeArea()
+                Color.clear
                 VStack(spacing: wide ? 22 : 16) {
                     header(wide: wide)
                     controls(wide: wide)
@@ -77,43 +76,15 @@ struct MyAppsView: View {
     }
 
     private func header(wide: Bool) -> some View {
-        VStack(alignment: .leading, spacing: wide ? 22 : 16) {
+        VStack(alignment: .leading, spacing: wide ? 14 : 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("BUO").font(.system(size: wide ? 32 : 28, weight: .black, design: .rounded)).tracking(3).foregroundStyle(.white)
-                Text("MY APPS").font(.caption.bold()).tracking(2).foregroundStyle(cyan)
+                Text("MY APPS").font(.system(size: wide ? 27 : 23, weight: .bold, design: .rounded)).tracking(0.3).foregroundStyle(.white)
                 Spacer()
                 Text("UI PREVIEW").font(.system(size: 9, weight: .bold, design: .monospaced)).tracking(1).foregroundStyle(.white.opacity(0.55))
                     .padding(.horizontal, 10).padding(.vertical, 7).background(.white.opacity(0.07), in: Capsule())
             }
-            HStack(spacing: 4) {
-                ForEach(Array(tabItems.enumerated()), id: \.offset) { _, item in
-                    Button { selection = item.1 } label: {
-                        VStack(spacing: 7) {
-                            Image(systemName: item.2).font(.system(size: 16, weight: .semibold))
-                            Text(item.0).font(.system(size: wide ? 11 : 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
-                        }
-                        .foregroundStyle(selection == item.1 ? .white : .white.opacity(0.55))
-                        .frame(maxWidth: .infinity).frame(height: wide ? 68 : 62)
-                        .background {
-                            if selection == item.1 {
-                                RoundedRectangle(cornerRadius: 17, style: .continuous)
-                                    .fill(.ultraThinMaterial)
-                                    .overlay(RoundedRectangle(cornerRadius: 17).stroke(cyan.opacity(0.72), lineWidth: 1))
-                                    .shadow(color: cyan.opacity(0.18), radius: 12)
-                            }
-                        }
-                    }.buttonStyle(.plain)
-                }
-            }
-            .padding(5)
-            .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 21, style: .continuous))
         }
-        .padding(.horizontal, wide ? 34 : 18)
-        .frame(maxWidth: 950).frame(maxWidth: .infinity)
-    }
-
-    private var tabItems: [(String, MainTab, String)] {
-        [("My Apps", .apps, "square.grid.2x2.fill"), ("Store", .store, "bag.fill"), ("Tweaks", .tweaks, "slider.horizontal.3"), ("News", .news, "newspaper.fill"), ("VPN", .vpn, "network"), ("Settings", .settings, "gearshape.fill")]
+        .padding(.top, 4)
     }
 
     private func controls(wide: Bool) -> some View {
@@ -185,7 +156,9 @@ struct NeonAppCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LinearGradient(colors: [Color(red: 0.09, green: 0.105, blue: 0.15), Color(red: 0.06, green: 0.075, blue: 0.11)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 21, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 21, style: .continuous).stroke(app.glowColor.opacity(0.92), lineWidth: 1.5))
-        .shadow(color: app.glowColor.opacity(0.19), radius: 11, y: 3)
+        .shadow(color: app.glowColor.opacity(0.70), radius: 10, y: 0)
+        .shadow(color: app.glowColor.opacity(0.42), radius: 24, y: 2)
+        .shadow(color: app.glowColor.opacity(0.20), radius: 38, y: 4)
         .contentShape(RoundedRectangle(cornerRadius: 21, style: .continuous))
     }
 }
