@@ -1,5 +1,6 @@
 import SwiftUI
 
+@main
 struct BuoCompanionApp: App {
     @State private var statusText = "UI prototype • no system actions are performed"
 
