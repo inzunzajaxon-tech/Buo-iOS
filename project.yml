@@ -23,6 +23,7 @@ targets:
           - Buo.xcodeproj/**
     settings:
       base:
+        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.jxdev.buo
         INFOPLIST_KEY_CFBundleDisplayName: Buo
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
@@ -42,6 +43,7 @@ targets:
       - path: BuoCompanion
     settings:
       base:
+        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.jxdev.buo.companion
         INFOPLIST_KEY_CFBundleDisplayName: Buo+
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
